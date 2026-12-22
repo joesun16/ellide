@@ -9,6 +9,8 @@ public struct Settings: Codable, Equatable {
     public var language: String?
     /// 首次使用介绍已经看过或跳过。
     public var introSeen = false
+    /// 展开后，菜单栏多少秒没人用就自动收起；0 是不自动收起。
+    public var autoHide = 0
     public init() {}
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -16,6 +18,7 @@ public struct Settings: Codable, Equatable {
         collapsed = try c.decodeIfPresent(Bool.self, forKey: .collapsed) ?? true
         language = try c.decodeIfPresent(String.self, forKey: .language)
         introSeen = try c.decodeIfPresent(Bool.self, forKey: .introSeen) ?? false
+        autoHide = max(0, try c.decodeIfPresent(Int.self, forKey: .autoHide) ?? 0)
     }
 
     public static func load(_ url: URL) -> Settings {

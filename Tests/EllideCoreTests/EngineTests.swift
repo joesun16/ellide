@@ -147,3 +147,24 @@ private final class Rig {
     #expect(!off.isListed(running: ["a"], chosen: []))  // 用户自己在系统设置里关掉的
     #expect(on.isListed(running: [], chosen: ["a"]) && off.isListed(running: [], chosen: ["a"]))  // 已勾选的要能取消
 }
+
+@Test func 每个系统用对应的收起办法() {
+    #expect(EllideCore.Method.suited(to: 15) == .spacer)
+    #expect(EllideCore.Method.suited(to: 26) == .switches && EllideCore.Method.suited(to: 27) == .switches)
+}
+
+// MARK: 自动收起
+
+@Test func 菜单栏空闲够久才收起() {
+    var t = IdleTimer(delay: 60, now: 100), asked = 0
+    func tick(_ now: Double, touched: Bool = false, open: Bool = false) -> Bool { t.tick(now: now, touched: touched) { asked += 1; return open } }
+    #expect(!tick(159)); #expect(asked == 0)               // 没到时间，不去检查窗口
+    #expect(!tick(159.5, touched: true)); #expect(!tick(219))  // 碰过菜单栏，重新计时
+    #expect(!tick(220, open: true)); #expect(!tick(279))       // 菜单还开着，重新计时
+    #expect(tick(280)); #expect(asked == 2)
+}
+@Test func 选了从不就不收起() { var t = IdleTimer(delay: 0, now: 0); #expect(!t.tick(now: 1e6, touched: false) { false }) }
+@Test func 旧配置默认不自动收起() throws {
+    let old = try JSONDecoder().decode(EllideCore.Settings.self, from: Data(#"{"hidden":["a"]}"#.utf8)), bad = try JSONDecoder().decode(EllideCore.Settings.self, from: Data(#"{"autoHide":-5}"#.utf8))
+    #expect(old.autoHide == 0 && bad.autoHide == 0)
+}

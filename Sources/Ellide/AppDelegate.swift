@@ -20,15 +20,18 @@ import SwiftUI
         on(SIGUSR2) { [weak self] in self?.model.setLanguage(self?.model.settings.language == "en" ? "zh-Hans" : "en") }
         #endif
 
+        if !demo { Gap.anchorDots() }
         dots = DotsItem(model: model, openSettings: { [weak self] in self?.showSettings() }, openIntro: { [weak self] in self?.showIntro() })
         model.onChange = { [weak self] in self?.dots.update(); self?.window?.title = L("留白"); self?.intro?.title = L("使用介绍") }
-        if !demo { keeper.start() }
+        if !demo, model.method == .switches { keeper.start() }
         model.start(); dots.update()
-        if model.needsIntro { showIntro() } else if demo || model.access == .needed || model.settings.hidden.isEmpty { showSettings() }
+        if model.needsIntro { showIntro() } else if demo || model.needsSetup { showSettings() }
     }
     private func on(_ s: Int32, _ f: @escaping () -> Void) {
         signal(s, SIG_IGN); let d = DispatchSource.makeSignalSource(signal: s, queue: .main); d.setEventHandler(handler: f); d.resume(); signals.append(d)
     }
+
+    func applicationDidChangeScreenParameters(_ n: Notification) { dots?.screensChanged() }
 
     @objc private func showSettings() {
         model.refresh()

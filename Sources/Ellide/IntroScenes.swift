@@ -5,7 +5,7 @@ import SwiftUI
 enum IntroStep: Int, CaseIterable {
     case install, openAnyway  // 应用打开之前的步骤，只出现在说明文档的动图里
     case toggle, access, choose, arrange
-    static let inApp: [IntroStep] = [.toggle, .access, .choose, .arrange]
+    static func inApp(_ m: EllideCore.Method) -> [IntroStep] { m == .spacer ? [.toggle, .arrange] : [.toggle, .access, .choose, .arrange] }
 
     var duration: Double {
         switch self { case .install: 4.5; case .openAnyway: 7.5; case .toggle: 11; case .access: 6.5; case .choose: 7.5; case .arrange: 9.5 }
@@ -28,7 +28,7 @@ enum IntroStep: Int, CaseIterable {
         switch self {
         case .install: L("打开安装包，把 Ellide 拖到旁边的 Applications 文件夹。")
         case .openAnyway: L("目前的版本没有经过苹果公证，会被拦下一次。\n到「系统设置 → 隐私与安全性」放行。")
-        case .toggle: L("展开的是真正的图标，照常点击就好。只有再点三个点，它们才会收起。")
+        case .toggle: L("展开的是真正的图标，照常点击就好。再点一次收起，也可以在设置里选自动收起。")
         case .access: L("点「选择文件夹…」，再点「允许访问」。文件夹已经选好，不用改。")
         case .choose: L("勾上就收进三个点。以后右键点三个点，随时可以打开设置。")
         case .arrange: L("按住 ⌘ 可以拖动菜单栏图标。要收起的放在左边，切换时右边就完全不动。")
@@ -190,7 +190,7 @@ private struct ToggleScene: View {
                 }.font(.system(size: 13)).foregroundStyle(Ink.ink).padding(.horizontal, 12).frame(maxWidth: .infinity, alignment: .leading)
             }.scaleEffect(0.96 + 0.04 * menu, anchor: .top).opacity(menu).offset(x: cloud.x - 24, y: Bar.height() + 5)
             note(L("已收起，左边空出来了"), ease(t, 2.4, 2.7) * (1 - ease(t, 3.8, 4.0)))
-            note(L("照常使用，不会自己收回"), ease(t, 6.5, 6.8) * (1 - ease(t, 9.0, 9.25)))
+            note(L("照常使用，点了也不会收回"), ease(t, 6.5, 6.8) * (1 - ease(t, 9.0, 9.25)))
             Cursor(t: t, path: [(0.6, CGPoint(x: 330, y: 190)), (1.7, dots), (4.8, dots), (5.8, cloud), (6.7, cloud), (7.5, CGPoint(x: cloud.x + 40, y: 104)), (8.1, CGPoint(x: cloud.x + 40, y: 104)), (9.0, dots), (9.9, dots)], clicks: [hide[0], show, open, close, hide[1]])
         }
     }

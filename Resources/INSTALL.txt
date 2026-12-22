@@ -3,8 +3,9 @@
 1. 把 Ellide 拖到旁边的 Applications 文件夹。
 2. 打开它。如果 macOS 提示无法验证：打开「系统设置 → 隐私与安全性」，拉到底部，点「仍要打开」。
    这是因为目前的版本没有经过苹果公证。
-3. 按提示选一次文件夹，直接点「允许访问」。
-4. 勾选要收起的应用，然后点菜单栏的三个点。
+3. macOS 26 和 27：按提示选一次文件夹，直接点「允许访问」，再勾选要收起的应用。
+   macOS 15：按住 ⌘，把要收起的图标拖到三个点左边。
+4. 点菜单栏的三个点，收起或展开。
 
 卸载前请先退出留白，图标会全部恢复。
 
@@ -12,7 +13,8 @@
 1. Drag Ellide to the Applications folder next to it.
 2. Open it. If macOS says it can’t verify the app, go to System Settings → Privacy & Security,
    scroll down and click “Open Anyway”. This build isn’t notarized by Apple.
-3. Choose the folder when asked: just click “Allow Access”.
-4. Select the apps to hide, then click the three dots in the menu bar.
+3. macOS 26 and 27: choose the folder when asked (just click “Allow Access”), then select the apps to hide.
+   macOS 15: hold ⌘ and drag the icons you want to hide to the left of the three dots.
+4. Click the three dots in the menu bar to hide or show.
 
 Quit Ellide before you delete it. All icons come back.

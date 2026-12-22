@@ -5,6 +5,8 @@ struct SettingsView: View {
     @ObservedObject var model: Model
     let showIntro: () -> Void
     @State private var query = ""
+    @State private var opened = Date()
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         VStack(spacing: 0) {
@@ -12,13 +14,20 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { model.collapsed }, set: { model.setCollapsed($0) })) {
                     VStack(alignment: .leading, spacing: 2) { Text(L("收起图标")).font(.title3.weight(.semibold)); Text(subtitle).font(.callout).foregroundStyle(.secondary) }.frame(maxWidth: .infinity, alignment: .leading)
                 }.toggleStyle(.switch).controlSize(.large).disabled(model.access == .needed)
-                if let r = model.rival { notice(L("\(r.localizedName ?? "?") 正在运行，两个工具会互相改动同一批开关。"), L("退出它")) { model.quitRival() } }
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) { Text(L("自动收起")); if model.settings.autoHide > 0 { Text(L("从鼠标离开菜单栏算起，打开的菜单关上以后才会收")).font(.callout).foregroundStyle(.secondary) } }
+                    Spacer()
+                    Picker(L("自动收起"), selection: Binding(get: { model.settings.autoHide }, set: { model.setAutoHide($0) })) {
+                        ForEach(Set(IdleTimer.choices + [model.settings.autoHide]).sorted(), id: \.self) { Text(Self.delay($0)).tag($0) }
+                    }.labelsHidden().fixedSize()
+                }.disabled(model.access == .needed)
+                if let r = model.rival { notice(L("\(r.localizedName ?? "?") 正在运行，两个工具会互相影响。"), L("退出它")) { model.quitRival() } }
                 if let m = model.message { notice(m, nil) {} }
             }.padding(16)
             Divider()
-            if model.access == .needed { accessCard } else { list }
+            if model.method == .spacer { arrangeCard } else if model.access == .needed { accessCard } else { list }
             Divider()
-            Text(L("按住 ⌘ 可以拖动菜单栏上的图标。把要收起的图标拖到三个点左边，展开和收起时，右边的图标就完全不动。")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 12)
+            if model.method == .switches { Text(L("按住 ⌘ 可以拖动菜单栏上的图标。把要收起的图标拖到三个点左边，展开和收起时，右边的图标就完全不动。")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 12) }
             HStack {
                 Toggle(L("登录时打开"), isOn: Binding(get: { model.loginItem }, set: { model.setLoginItem($0) })).toggleStyle(.checkbox)
                 Spacer()
@@ -26,11 +35,13 @@ struct SettingsView: View {
                 LanguagePicker(model: model)
             }.padding(.horizontal, 16).padding(.vertical, 12)
         }
-        .frame(width: 440, height: 580)
+        .frame(width: 440, height: model.method == .spacer ? 520 : 620)
     }
 
+    private static func delay(_ s: Int) -> String { s == 0 ? L("从不") : s < 60 ? L("\(s) 秒后") : L("\(s / 60) 分钟后") }
     private var subtitle: String {
         if model.access == .needed { return L("需要先授权一次") }
+        if model.method == .spacer { return model.collapsed ? L("三个点左边的都已收起，点三个点展开") : L("图标都在菜单栏里") }
         if model.settings.hidden.isEmpty { return L("在下面勾选要收进三个点的应用") }
         return model.collapsed ? L("已收起 \(model.hiddenCount) 个，点三个点展开") : L("图标都在菜单栏里")
     }
@@ -52,6 +63,17 @@ struct SettingsView: View {
             Spacer()
         }.frame(maxWidth: .infinity)
     }
+    /// macOS 15：没有勾选清单，位置就是选择。
+    private var arrangeCard: some View {
+        VStack(spacing: 14) {
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                IntroStage(step: .arrange, t: still ? IntroStep.arrange.still : max(0, c.date.timeIntervalSince(opened)).truncatingRemainder(dividingBy: IntroStep.arrange.duration))
+            }.scaleEffect(408 / IntroStage.size.width).frame(width: 408, height: 408 / IntroStage.size.width * IntroStage.size.height).clipShape(RoundedRectangle(cornerRadius: 10))
+            Text(L("按住 ⌘，把图标拖到三个点左边")).font(.headline)
+            Text(L("左边的由三个点收起和展开，右边的一直显示。新打开的应用，图标通常会出现在左边；没看到时，点三个点展开。")).font(.callout).multilineTextAlignment(.center).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }.id(model.settings.language).padding(16).frame(maxWidth: .infinity)
+    }
     private var list: some View {
         let found = model.rows.filter { $0.search.matches(query) }
         return VStack(spacing: 0) {
@@ -70,7 +92,7 @@ struct SettingsView: View {
     private func line(_ row: Row) -> some View {
         Toggle(isOn: Binding(get: { model.settings.hidden.contains(row.id) }, set: { model.setHidden(row.id, $0) })) {
             HStack(spacing: 8) {
-                Image(nsImage: row.icon).resizable().scaledToFit().frame(width: 22, height: 22).accessibilityHidden(true)
+                RowIcon(source: row.icon).frame(width: 22, height: 22).accessibilityHidden(true)
                 Text(row.name).lineLimit(1)
                 Spacer()
                 if row.state == .offByUser { Text(L("已在系统设置中关闭")).font(.callout).foregroundStyle(.secondary) }

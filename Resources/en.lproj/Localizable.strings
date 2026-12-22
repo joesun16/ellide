@@ -20,7 +20,13 @@
 "现在退出，收起的图标会继续隐藏。你可以稍后重新打开留白，或在「系统设置 → 菜单栏」里手动打开它们。" = "If you quit now, hidden icons stay hidden. You can open Ellide again later, or turn them on in System Settings → Menu Bar.";
 "取消" = "Cancel";
 "仍然退出" = "Quit Anyway";
-"%@ 正在运行，两个工具会互相改动同一批开关。" = "%@ is running. Both tools would keep changing the same switches.";
+"%@ 正在运行，两个工具会互相影响。" = "%@ is running. The two tools would interfere with each other.";
+"已收起，点按展开" = "Icons hidden. Click to show them.";
+"三个点左边的都已收起，点三个点展开" = "Everything left of the dots is hidden. Click them to show it.";
+"这次没有收起，图标都还在。请再点一次三个点。" = "Nothing was hidden this time, and every icon is still there. Please click the dots again.";
+"按住 ⌘，把图标拖到三个点左边" = "Hold ⌘ and drag icons to the left of the dots";
+"左边的由三个点收起和展开，右边的一直显示。新打开的应用，图标通常会出现在左边；没看到时，点三个点展开。" = "The dots hide and show everything on their left. Icons on the right always stay. Newly opened apps usually appear on the left, so click the dots if you can’t see one.";
+"按住 ⌘ 可以拖动菜单栏图标。左边的由三个点收起和展开，右边的一直显示。" = "Hold ⌘ to drag menu bar icons. The dots hide and show everything on their left. Icons on the right always stay.";
 "退出它" = "Quit It";
 "需要先授权一次" = "One-time access needed";
 "在下面勾选要收进三个点的应用" = "Select the apps to tuck away";
@@ -40,6 +46,11 @@
 "没有找到。打开应用，它的图标出现在菜单栏以后，就会列在这里。" = "Nothing found. Open the app, and it’s listed once its icon is in the menu bar.";
 "另有 %lld 个系统条目无法识别，留白不会改动。" = "System entries not recognized: %lld. Ellide leaves them alone.";
 "已在系统设置中关闭" = "Off in System Settings";
+"自动收起" = "Hide automatically";
+"从鼠标离开菜单栏算起，打开的菜单关上以后才会收" = "Counts from when the pointer leaves the menu bar. Waits for open menus.";
+"从不" = "Never";
+"%lld 秒后" = "After %lld seconds";
+"%lld 分钟后" = "After %lld min";
 "语言" = "Language";
 "跟随系统" = "System Language";
 "使用介绍" = "How It Works";
@@ -55,7 +66,7 @@
 "排到三个点左边" = "Keep them left of the dots";
 "打开安装包，把 Ellide 拖到旁边的 Applications 文件夹。" = "Open the disk image and drag Ellide to the Applications folder next to it.";
 "目前的版本没有经过苹果公证，会被拦下一次。\n到「系统设置 → 隐私与安全性」放行。" = "This build isn’t notarized by Apple, so macOS stops it once.\nAllow it in System Settings → Privacy & Security.";
-"展开的是真正的图标，照常点击就好。只有再点三个点，它们才会收起。" = "These are your real icons, so click them as usual. They hide only when you click the dots again.";
+"展开的是真正的图标，照常点击就好。再点一次收起，也可以在设置里选自动收起。" = "These are your real icons, so click them as usual. Click the dots again to hide them, or choose automatic hiding in Settings.";
 "点「选择文件夹…」，再点「允许访问」。文件夹已经选好，不用改。" = "Click “Choose Folder…”, then “Allow Access”. The right folder is already selected.";
 "勾上就收进三个点。以后右键点三个点，随时可以打开设置。" = "Selected apps tuck away behind the dots. Right-click the dots to open Settings at any time.";
 "按住 ⌘ 可以拖动菜单栏图标。要收起的放在左边，切换时右边就完全不动。" = "Hold ⌘ to drag menu bar icons. With the ones you hide on the left, everything on the right stays put.";
@@ -68,7 +79,7 @@
 "打开文件夹" = "Open Folder";
 "暂停同步" = "Pause Syncing";
 "已收起，左边空出来了" = "Hidden, with room to spare";
-"照常使用，不会自己收回" = "Use them as usual. They stay.";
+"照常使用，点了也不会收回" = "Use them as usual. They stay.";
 "授权完成" = "Access allowed";
 "云盘" = "Cloud Drive";
 "音乐" = "Music";
