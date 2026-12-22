@@ -14,7 +14,7 @@
 
 <p align="center"><img src="docs/intro-zh.gif" width="560" alt="动画：把 Ellide 拖进 Applications，点仍要打开，授权一次，勾选应用，点三个点收起和展开"></p>
 
-1. 在 Releases 页面下载 `Ellide-<版本>.dmg`，打开后把 Ellide 拖到 Applications。
+1. 在 [Releases 页面](https://github.com/joesun16/ellide/releases/latest)下载 `Ellide-<版本>.dmg`，打开后把 Ellide 拖到 Applications。
 2. 打开 Ellide。目前的版本没有经过苹果公证，第一次会被拦下：到**系统设置 → 隐私与安全性**，点**仍要打开**。
 3. 点**选择文件夹…**，再点**允许访问**，文件夹已经选好了。
 4. 勾选要收起的应用，点菜单栏的三个点。

@@ -14,7 +14,7 @@ Hide icons to save space. Show them to use them. **Only a click on the three dot
 
 <p align="center"><img src="docs/intro-en.gif" width="560" alt="Animation: drag Ellide to Applications, click Open Anyway, allow access once, select apps, then click the dots to hide and show"></p>
 
-1. Open `Ellide-<version>.dmg` from the Releases page and drag Ellide to Applications.
+1. Open `Ellide-<version>.dmg` from the [Releases page](https://github.com/joesun16/ellide/releases/latest) and drag Ellide to Applications.
 2. Open Ellide. Builds aren’t notarized by Apple yet, so macOS stops the first launch: go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Click **Choose Folder…**, then **Allow Access**. The right folder is already selected.
 4. Select the apps to hide and click the three dots.
