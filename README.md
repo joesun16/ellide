@@ -1,0 +1,57 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Ellide icon"></p>
+<h1 align="center">Ellide · 留白</h1>
+<p align="center">Three dots that tuck away the menu bar icons you don’t need right now.<br>For macOS 27 on Apple silicon. Free and open source.</p>
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
+Hide icons to save space. Show them to use them. **Only a click on the three dots switches between the two.**
+
+- **Real icons.** What comes back is the icon itself: live status, left click and right click all work as usual.
+- **It stays put.** Shown icons stay until you click the dots again. Nothing hides on a timer.
+- **One folder, no big permissions.** No Accessibility, no Screen Recording, no network access, no analytics.
+- **Your icons always come back.** Quit Ellide, or even drag it to the Trash while it runs, and every icon it hid is restored. After a crash it reopens itself.
+
+<p align="center"><img src="docs/settings-en.png" width="380" alt="Ellide settings: a switch to hide icons and a list of apps to select"></p>
+
+## Install
+
+1. Open `Ellide-<version>.dmg` from the Releases page and drag Ellide to Applications.
+2. Open Ellide. Builds aren’t notarized by Apple yet, so macOS stops the first launch: go to **System Settings → Privacy & Security** and click **Open Anyway**.
+3. Click **Choose Folder…**, then **Allow Access**. The right folder is already selected.
+4. Select the apps to hide and click the three dots.
+
+**Tip:** hold ⌘ to drag menu bar icons. Keep the ones you hide to the left of the dots, and everything on the right stays still.
+
+## If an icon is missing
+
+- Click the three dots, or quit Ellide.
+- Nothing changes? Right-click the dots → **Restart Menu Bar**. macOS’s menu bar process sometimes stops following its own settings.
+- By hand: **System Settings → Menu Bar → Allow in the Menu Bar**.
+
+## How it works
+
+macOS 27 draws the whole menu bar as one window, and the 27.4 beta blocks the private API many tools used to hide icons. Ellide flips macOS’s own per-app **Allow in the Menu Bar** switches instead. It records every change before making it, changes only entries it understands, reads the result back, and never touches icons you turned off yourself.
+
+These settings have no public API, so a macOS update can break Ellide. Show all icons before you update macOS.
+
+## Limits
+
+- An app’s icons hide and show together.
+- Apps without a switch in System Settings → Menu Bar can’t be hidden.
+- Don’t run it together with Bartender, Thaw or similar tools.
+- Tested on macOS 27.3. The hiding method also worked on 27.4 beta 1 in a virtual machine. Notched displays and several displays haven’t been tested yet.
+
+## Build
+
+Needs Xcode 27.
+
+```bash
+swift test
+./scripts/build.sh release   # .build/dist/release/Ellide.app
+./scripts/make-dmg.sh        # .build/dist/Ellide-<version>.dmg
+```
+
+Set `ELLIDE_SIGN_ID` to a code signing identity to keep the same identity across builds. Strings are written in Chinese in the code, with English in `Resources/en.lproj`. A debug build started with `--demo <folder>` shows the interface with sample data and doesn’t touch your settings.
+
+## License
+
+[GPL-3.0](LICENSE) © 2026 EllaPuede. See [third-party notices](THIRD_PARTY_NOTICES.md).
