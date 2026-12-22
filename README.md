@@ -10,14 +10,22 @@ Hide icons to save space. Show them to use them. **Only a click on the three dot
 - **One folder, no big permissions.** No Accessibility, no Screen Recording, no network access, no analytics.
 - **Your icons always come back.** Quit Ellide, or even drag it to the Trash while it runs, and every icon it hid is restored. After a crash it reopens itself.
 
-<p align="center"><img src="docs/settings-en.png" width="380" alt="Ellide settings: a switch to hide icons and a list of apps to select"></p>
-
 ## Install
+
+<p align="center"><img src="docs/intro-en.gif" width="560" alt="Animation: drag Ellide to Applications, click Open Anyway, allow access once, select apps, then click the dots to hide and show"></p>
 
 1. Open `Ellide-<version>.dmg` from the Releases page and drag Ellide to Applications.
 2. Open Ellide. Builds aren’t notarized by Apple yet, so macOS stops the first launch: go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Click **Choose Folder…**, then **Allow Access**. The right folder is already selected.
 4. Select the apps to hide and click the three dots.
+
+This introduction plays the first time you open Ellide. To see it again, right-click the dots and choose **How It Works**.
+
+<p align="center"><img src="docs/settings-en.png" width="380" alt="Ellide settings: a switch to hide icons and a list of apps to select"></p>
+
+The list shows only apps that are in the menu bar right now, plus the ones you’ve selected.
+
+**Language:** Ellide follows your system. You can switch between English and 简体中文 in Settings at any time.
 
 **Tip:** hold ⌘ to drag menu bar icons. Keep the ones you hide to the left of the dots, and everything on the right stays still.
 
@@ -49,6 +57,8 @@ swift test
 ./scripts/build.sh release   # .build/dist/release/Ellide.app
 ./scripts/make-dmg.sh        # .build/dist/Ellide-<version>.dmg
 ```
+
+The introduction is drawn in `Sources/Ellide/IntroScenes.swift`. After changing it, run `./scripts/make-intro.sh` (needs ffmpeg) to render the GIFs again.
 
 Set `ELLIDE_SIGN_ID` to a code signing identity to keep the same identity across builds. Strings are written in Chinese in the code, with English in `Resources/en.lproj`. A debug build started with `--demo <folder>` shows the interface with sample data and doesn’t touch your settings.
 

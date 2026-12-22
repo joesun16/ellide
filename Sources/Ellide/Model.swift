@@ -19,17 +19,17 @@ struct Row: Identifiable {
     var onChange: () -> Void = {}
 
     private let engine: SwitchEngine?
-    private var observers: [Any] = [], known: [pid_t: String] = [:]
+    private var observers: [Any] = [], known: [pid_t: String] = [:], registered: Set<String> = []
     private var looks: [String: (String, NSImage, AppSearch)] = [:]
 
     init(store: () throws -> ListStore = { try SystemListStore() }) {
-        settings = .load(Paths.settings)
+        let saved = EllideCore.Settings.load(Paths.settings); settings = saved; Language.use(saved.language)
         do { engine = SwitchEngine(store: try store(), journal: Journal(url: Paths.journal), protected: [Paths.appID], log: appendLog) }
         catch { engine = nil; message = error.localizedDescription }
     }
 
     var collapsed: Bool { settings.collapsed }
-    var hiddenCount: Int { rows.filter { $0.state == .hidden }.count }
+    var hiddenCount: Int { rows.filter { $0.state == .hidden && $0.running }.count }
 
     // MARK: 启动与监听
 
@@ -51,7 +51,7 @@ struct Row: Identifiable {
         let now = Self.processes(), new = Set(now.filter { known[$0.key] == nil }.values), gone = Set(known.filter { now[$0.key] == nil }.values)
         known = now
         // 系统里随时有进程进出，只有列表里的应用变化时才重新读取。
-        guard !new.union(gone).isDisjoint(with: settings.hidden.union(rows.flatMap(\.members)).union(Self.rivalIDs)) else { return }
+        guard !new.union(gone).isDisjoint(with: settings.hidden.union(registered).union(Self.rivalIDs)) else { return }
         refresh()
         guard !new.isDisjoint(with: settings.hidden.union(rows.filter { settings.hidden.contains($0.id) }.flatMap(\.members))) else { return }
         // 收起时有勾选的应用启动：系统要过几秒才登记它的图标，分三次检查。
@@ -76,12 +76,11 @@ struct Row: Identifiable {
         rival = apps.first { a in Self.rivalIDs.contains(a.bundleIdentifier ?? "") || (a.localizedName.map { $0.hasPrefix("Bartender") || Self.rivalNames.contains($0) } ?? false) }
         guard let engine else { return }
         do {
-            let list = try engine.list(), owned = (try? engine.owned()) ?? [], running = Set(apps.compactMap(\.bundleIdentifier))
+            let list = try engine.list(), owned = (try? engine.owned()) ?? [], running = Set(apps.compactMap(\.bundleIdentifier)).union(Self.samples.keys)
+            registered = Set(list.apps.flatMap(\.members))
             access = .ok; unmanaged = list.unmanaged
-            rows = list.apps.filter { a in
-                a.id != Paths.appID && (settings.hidden.contains(a.id) || owned.contains(a.id) || !running.isDisjoint(with: [a.id] + a.helpers) || NSWorkspace.shared.urlForApplication(withBundleIdentifier: a.id) != nil)
-            }.map { a in
-                let l = look(a.id), members = [a.id] + a.helpers
+            rows = list.apps.filter { $0.id != Paths.appID && $0.isListed(running: running, chosen: settings.hidden.union(owned)) }.map { a in
+                let l = look(a.id), members = a.members
                 return Row(id: a.id, name: l.0, icon: l.1, running: !running.isDisjoint(with: members), state: a.allowed ? .shown : owned.contains(a.id) ? .hidden : .offByUser, members: members, search: l.2)
             }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         } catch EllideError.noAccess { access = .needed } catch { message = error.localizedDescription }
@@ -90,7 +89,11 @@ struct Row: Identifiable {
     private static let rivalIDs: Set<String> = ["com.surteesstudios.Bartender", "com.jordanbaird.Ice", "com.dwarvesv.minimalbar"]
     private static let rivalNames: Set<String> = ["Thaw", "Punkto", "Ice", "Hidden Bar", "Barbee", "Dimble", "CapyBar", "Brow"]
 
+    /// 界面演示用的示例应用：标识 → 名称和符号。正式运行时是空的。
+    static var samples: [String: (name: () -> String, symbol: String)] = [:]
+
     private func look(_ id: String) -> (String, NSImage, AppSearch) {
+        if let s = Self.samples[id] { return (s.name(), NSImage(systemSymbolName: s.symbol, accessibilityDescription: nil) ?? NSImage(), AppSearch(name: s.name(), id: id)) }
         if let l = looks[id] { return l }
         guard let u = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return (id, NSWorkspace.shared.icon(for: .applicationBundle), AppSearch(name: id, id: id)) }
         let name = FileManager.default.displayName(atPath: u.path).replacingOccurrences(of: ".app", with: "")
@@ -132,6 +135,11 @@ struct Row: Identifiable {
         guard Journal(url: Paths.journal).exists else { return true }
         return attempt("restore on quit") { [settings] in try $0.restoreAll(fallback: settings.hidden) }
     }
+
+    func setLanguage(_ code: String?) { Language.use(code); settings.language = code; save(); refresh() }
+    /// 只在第一次使用时自动播放；从旧版升级、已经设置好的不打扰。
+    var needsIntro: Bool { !settings.introSeen && (access == .needed || settings.hidden.isEmpty) }
+    func finishIntro() { if !settings.introSeen { settings.introSeen = true; save() } }
 
     func requestAccess() {
         let p = NSOpenPanel()

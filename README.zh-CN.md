@@ -10,14 +10,22 @@
 - **只要一个文件夹，不要大权限。** 不用辅助功能，不录屏，不联网，不做统计。
 - **图标一定能回来。** 退出留白，甚至运行时直接把它拖进废纸篓，收起的图标都会恢复。崩溃后它会自己重新打开。
 
-<p align="center"><img src="docs/settings-zh.png" width="380" alt="留白的设置窗口：一个收起开关和应用勾选清单"></p>
-
 ## 安装
+
+<p align="center"><img src="docs/intro-zh.gif" width="560" alt="动画：把 Ellide 拖进 Applications，点仍要打开，授权一次，勾选应用，点三个点收起和展开"></p>
 
 1. 在 Releases 页面下载 `Ellide-<版本>.dmg`，打开后把 Ellide 拖到 Applications。
 2. 打开 Ellide。目前的版本没有经过苹果公证，第一次会被拦下：到**系统设置 → 隐私与安全性**，点**仍要打开**。
 3. 点**选择文件夹…**，再点**允许访问**，文件夹已经选好了。
 4. 勾选要收起的应用，点菜单栏的三个点。
+
+第一次打开时会播放这段介绍，以后右键三个点，选**使用介绍**可以重看。
+
+<p align="center"><img src="docs/settings-zh.png" width="380" alt="留白的设置窗口：一个收起开关和应用勾选清单"></p>
+
+列表里只有此刻会出现在菜单栏的应用，以及你已经勾选的。
+
+**语言：** 默认跟随系统，也可以在设置里随时切换简体中文和 English。
 
 **小技巧：** 按住 ⌘ 可以拖动菜单栏图标。把要收起的放在三个点左边，切换时右边就完全不动。
 
@@ -49,6 +57,8 @@ swift test
 ./scripts/build.sh release   # .build/dist/release/Ellide.app
 ./scripts/make-dmg.sh        # .build/dist/Ellide-<版本>.dmg
 ```
+
+介绍动画由 `Sources/Ellide/IntroScenes.swift` 绘制，改动后运行 `./scripts/make-intro.sh`（需要 ffmpeg）重新生成动图。
 
 设置 `ELLIDE_SIGN_ID` 可以指定签名证书，让各个版本保持同一身份。代码里的界面文字是中文，英文在 `Resources/en.lproj`。调试版加 `--demo <文件夹>` 会用示例数据显示界面，不碰你的设置。
 

@@ -130,3 +130,20 @@ private final class Rig {
     let s = AppSearch(name: "网易云音乐", id: "com.netease.163music")
     for q in ["", "云音乐", "wangyi", "wyyyl", "163", " WANG YI "] { #expect(s.matches(q)) }; #expect(!s.matches("微信"))
 }
+
+@Test func oldConfigsKeepWorkingAndNewFieldsAreSaved() throws {
+    let u = FileManager.default.temporaryDirectory.appendingPathComponent("ellide-\(UUID().uuidString)/config.json")
+    defer { try? FileManager.default.removeItem(at: u.deletingLastPathComponent()) }
+    try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(#"{"collapsed":false,"hidden":["a"]}"#.utf8).write(to: u)  // 0.4.0 写的配置
+    var s = EllideCore.Settings.load(u); #expect(s.hidden == ["a"] && !s.collapsed && s.language == nil && !s.introSeen)
+    s.language = "en"; s.introSeen = true; try s.save(u); #expect(EllideCore.Settings.load(u) == s)
+}
+
+@Test func onlyAppsThatShowInTheMenuBarAreListed() {
+    let on = ListedApp(id: "a", allowed: true, helpers: ["a.helper"]), off = ListedApp(id: "a", allowed: false)
+    #expect(on.isListed(running: ["a"], chosen: []) && on.isListed(running: ["a.helper"], chosen: []))
+    #expect(!on.isListed(running: ["b"], chosen: []))   // 没有运行
+    #expect(!off.isListed(running: ["a"], chosen: []))  // 用户自己在系统设置里关掉的
+    #expect(on.isListed(running: [], chosen: ["a"]) && off.isListed(running: [], chosen: ["a"]))  // 已勾选的要能取消
+}

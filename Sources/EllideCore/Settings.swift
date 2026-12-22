@@ -5,11 +5,17 @@ public struct Settings: Codable, Equatable {
     public var hidden: Set<String> = []
     /// 总开关。关闭时所有图标都在菜单栏里。
     public var collapsed = true
+    /// 界面语言：zh-Hans 或 en；nil 表示跟随系统。
+    public var language: String?
+    /// 首次使用介绍已经看过或跳过。
+    public var introSeen = false
     public init() {}
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         hidden = try c.decodeIfPresent(Set<String>.self, forKey: .hidden) ?? []
         collapsed = try c.decodeIfPresent(Bool.self, forKey: .collapsed) ?? true
+        language = try c.decodeIfPresent(String.self, forKey: .language)
+        introSeen = try c.decodeIfPresent(Bool.self, forKey: .introSeen) ?? false
     }
 
     public static func load(_ url: URL) -> Settings {
@@ -37,7 +43,16 @@ public enum Paths {
 }
 
 /// 界面文字：代码里写中文，英文在 Resources/en.lproj。
-public func L(_ v: String.LocalizationValue) -> String { String(localized: v) }
+public func L(_ v: String.LocalizationValue) -> String { String(localized: v, bundle: Language.bundle) }
+
+public enum Language {
+    public static let all = [("zh-Hans", "简体中文"), ("en", "English")]
+    nonisolated(unsafe) fileprivate(set) static var bundle = Bundle.main
+    /// 立即切换界面语言，不用重新打开。nil 或不认识的语言跟随系统。
+    public static func use(_ code: String?) {
+        bundle = code.flatMap { Bundle.main.path(forResource: $0, ofType: "lproj") }.flatMap(Bundle.init(path:)) ?? .main
+    }
+}
 
 /// 日志只记应用标识和操作结果，不记菜单内容。超过 256 KB 时轮换一份。
 public func appendLog(_ s: String) {

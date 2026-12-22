@@ -7,6 +7,10 @@ public struct ListedApp: Equatable, Identifiable, Sendable {
     /// 替它显示图标的辅助程序；图标入口可能在这些进程里，而不在主应用里。
     public let helpers: [String]
     public init(id: String, allowed: Bool, helpers: [String] = []) { self.id = id; self.allowed = allowed; self.helpers = helpers }
+    public var members: [String] { [id] + helpers }
+    /// 设置里要不要列出来。系统会一直记着所有放过图标的应用，这里只要此刻会出现在菜单栏的：正在运行，而且没有被用户在系统设置里关掉。
+    /// 已经勾选、或者被留白收起的始终保留，否则没法取消。
+    public func isListed(running: Set<String>, chosen: Set<String>) -> Bool { chosen.contains(id) || (allowed && !running.isDisjoint(with: members)) }
 }
 
 public enum EllideError: LocalizedError, Equatable {

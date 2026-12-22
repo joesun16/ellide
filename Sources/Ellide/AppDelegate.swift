@@ -2,10 +2,10 @@ import AppKit
 import EllideCore
 import SwiftUI
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model: Model
     private let keeper = GuardKeeper(), demo: Bool
-    private var dots: DotsItem!, window: NSWindow?, signals: [DispatchSourceSignal] = []
+    private var dots: DotsItem!, window: NSWindow?, intro: NSWindow?, signals: [DispatchSourceSignal] = []
     init(model: Model, demo: Bool = false) { self.model = model; self.demo = demo }
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -17,13 +17,14 @@ import SwiftUI
         for s in [SIGTERM, SIGINT] { on(s) { NSApp.terminate(nil) } }
         #if DEBUG
         on(SIGUSR1) { [weak self] in self?.dots.toggle() }
+        on(SIGUSR2) { [weak self] in self?.model.setLanguage(self?.model.settings.language == "en" ? "zh-Hans" : "en") }
         #endif
 
-        dots = DotsItem(model: model) { [weak self] in self?.showSettings() }
-        model.onChange = { [weak self] in self?.dots.update() }
+        dots = DotsItem(model: model, openSettings: { [weak self] in self?.showSettings() }, openIntro: { [weak self] in self?.showIntro() })
+        model.onChange = { [weak self] in self?.dots.update(); self?.window?.title = L("留白"); self?.intro?.title = L("使用介绍") }
         if !demo { keeper.start() }
         model.start(); dots.update()
-        if demo || model.access == .needed || model.settings.hidden.isEmpty { showSettings() }
+        if model.needsIntro { showIntro() } else if demo || model.access == .needed || model.settings.hidden.isEmpty { showSettings() }
     }
     private func on(_ s: Int32, _ f: @escaping () -> Void) {
         signal(s, SIG_IGN); let d = DispatchSource.makeSignalSource(signal: s, queue: .main); d.setEventHandler(handler: f); d.resume(); signals.append(d)
@@ -32,13 +33,22 @@ import SwiftUI
     @objc private func showSettings() {
         model.refresh()
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model) { [weak self] in self?.showIntro() }))
             w.title = L("留白"); w.styleMask = [.titled, .closable, .miniaturizable]; w.isReleasedWhenClosed = false; w.center(); window = w
         }
         NSApp.activate(ignoringOtherApps: true); window?.makeKeyAndOrderFront(nil)
     }
+    private func showIntro() {
+        if intro == nil {
+            let w = NSWindow(contentViewController: NSHostingController(rootView: IntroView(model: model) { [weak self] in self?.intro?.close(); self?.showSettings() }))
+            w.title = L("使用介绍"); w.styleMask = [.titled, .closable]; w.isReleasedWhenClosed = false; w.delegate = self; w.center(); intro = w
+        }
+        NSApp.activate(ignoringOtherApps: true); intro?.makeKeyAndOrderFront(nil)
+    }
+    /// 关掉介绍也算看过；释放窗口，动画随之停止。
+    func windowWillClose(_ n: Notification) { if n.object as? NSWindow === intro { intro = nil; model.finishIntro(); if model.access == .needed { showSettings() } } }
     /// 菜单栏太满、看不到三个点时，再次打开留白就能进入设置。
-    func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { showSettings(); return false }
+    func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { if intro == nil { showSettings() } else { showIntro() }; return false }
     func applicationDidBecomeActive(_ n: Notification) { if window?.isVisible == true { model.refresh() } }
 
     func applicationShouldTerminate(_ a: NSApplication) -> NSApplication.TerminateReply {

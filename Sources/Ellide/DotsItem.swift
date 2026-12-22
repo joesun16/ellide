@@ -5,10 +5,10 @@ import EllideCore
 /// 展开后一直保持，直到再点一次；点其他图标、过多久都不会自己收回。
 @MainActor final class DotsItem: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength), model: Model
-    private let openSettings: () -> Void
+    private let openSettings: () -> Void, openIntro: () -> Void
 
-    init(model: Model, openSettings: @escaping () -> Void) {
-        self.model = model; self.openSettings = openSettings
+    init(model: Model, openSettings: @escaping () -> Void, openIntro: @escaping () -> Void) {
+        self.model = model; self.openSettings = openSettings; self.openIntro = openIntro
         super.init()
         item.autosaveName = "ellide"
         item.button?.target = self; item.button?.action = #selector(clicked); item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -34,11 +34,13 @@ import EllideCore
     private func showMenu() {
         let m = NSMenu()
         m.addItem(withTitle: L("设置…"), action: #selector(settings), keyEquivalent: ",").target = self
+        m.addItem(withTitle: L("使用介绍"), action: #selector(intro), keyEquivalent: "").target = self
         m.addItem(withTitle: L("图标没有变化？重启菜单栏"), action: #selector(restart), keyEquivalent: "").target = self
         m.addItem(.separator())
         m.addItem(withTitle: L("退出留白"), action: #selector(NSApplication.terminate), keyEquivalent: "q")
         item.menu = m; item.button?.performClick(nil); item.menu = nil
     }
     @objc private func settings() { openSettings() }
+    @objc private func intro() { openIntro() }
     @objc private func restart() { model.restartMenuBar() }
 }
